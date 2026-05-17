@@ -4,33 +4,37 @@ import java.io.UnsupportedEncodingException;
 public class StringUtils {
     
 	static public String dectoString( int mac){
-		String ret = "";
+		/*
+		 * Performance optimization: Use StringBuilder instead of String concatenation
+		 * in a loop to reduce temporary object creation and memory overhead.
+		 */
+		StringBuilder ret = new StringBuilder();
 		while ( mac > 0 ){
 			switch (mac %10){
-				case 0: ret = "Zero" + ret;
+				case 0: ret.insert(0, "Zero");
 						break;
-				case 1: ret = "One" + ret;
+				case 1: ret.insert(0, "One");
 						break;
-				case 2: ret = "Two" + ret;
+				case 2: ret.insert(0, "Two");
 						break;
-				case 3: ret = "Three" + ret;
+				case 3: ret.insert(0, "Three");
 						break;
-				case 4: ret = "Four" + ret;
+				case 4: ret.insert(0, "Four");
 						break;
-				case 5: ret = "Five" + ret ;
+				case 5: ret.insert(0, "Five");
 						break;
-				case 6: ret = "Six" + ret;
+				case 6: ret.insert(0, "Six");
 						break;	
-				case 7: ret = "Seven" + ret;
+				case 7: ret.insert(0, "Seven");
 						break;
-				case 8: ret = "Eight" + ret;
+				case 8: ret.insert(0, "Eight");
 						break;	
-				case 9: ret = "Nine" + ret;
+				case 9: ret.insert(0, "Nine");
 						break;		
 			}
 			mac /=10;
 		}
-		return ret;
+		return ret.toString();
 	}
 
 	
