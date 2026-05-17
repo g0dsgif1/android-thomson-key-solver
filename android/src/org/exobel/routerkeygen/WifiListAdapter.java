@@ -36,38 +36,56 @@ public class WifiListAdapter extends BaseAdapter {
 	}
 
 	public View getView(int position, View convertView, ViewGroup parent) {
-		 RelativeLayout itemLayout;
+		 ViewHolder holder;
 		 WifiNetwork wifi = listNetworks.get(position);
 		 int strenght = listNetworks.get(position).getLevel();
-	     itemLayout= (RelativeLayout) LayoutInflater.from(context).inflate(R.layout.item_list_wifi, parent, false);
+		 /*
+		  * Performance optimization: ViewHolder pattern
+		  * Reuses existing views and avoids frequent findViewById calls
+		  * to ensure smooth scrolling in large lists.
+		  */
+		 if (convertView == null) {
+			 convertView = LayoutInflater.from(context).inflate(R.layout.item_list_wifi, parent, false);
+			 holder = new ViewHolder();
+			 holder.ssid = (TextView) convertView.findViewById(R.id.wifiName);
+			 holder.bssid = (TextView) convertView.findViewById(R.id.wifiMAC);
+			 holder.icon = (ImageView) convertView.findViewById(R.id.icon);
+			 holder.networkS = (ImageView) convertView.findViewById(R.id.strenght);
+			 convertView.setTag(holder);
+		 } else {
+			 holder = (ViewHolder) convertView.getTag();
+		 }
 	 
-	     TextView ssid = (TextView) itemLayout.findViewById(R.id.wifiName);
-	     ssid.setText(wifi.ssid);
+	     holder.ssid.setText(wifi.ssid);
+	     holder.bssid.setText(wifi.mac);
 	     
-	     TextView bssid = (TextView) itemLayout.findViewById(R.id.wifiMAC);
-	     bssid.setText(wifi.mac);
-	     
-	     ImageView icon = (ImageView)itemLayout.findViewById(R.id.icon);
 	     if ( wifi.supported && !wifi.newThomson)
-	    	 icon.setImageDrawable(context.getResources().getDrawable(R.drawable.ic_possible));
+		 holder.icon.setImageDrawable(context.getResources().getDrawable(R.drawable.ic_possible));
+	     else
+		 holder.icon.setImageDrawable(context.getResources().getDrawable(R.drawable.ic_impossible));
 	     
-	     ImageView networkS = (ImageView)itemLayout.findViewById(R.id.strenght);
 	     int pic = WifiManager.calculateSignalLevel(strenght, 4);
 	     switch (pic){
-	     	case 0: networkS.setImageDrawable(context.getResources().
+		case 0: holder.networkS.setImageDrawable(context.getResources().
 		    		 		getDrawable(R.drawable.ic_wifi_weak));
 		     		break;
-	     	case 1: networkS.setImageDrawable(context.getResources().
+		case 1: holder.networkS.setImageDrawable(context.getResources().
 	 						getDrawable(R.drawable.ic_wifi_medium));
 	     			break;
-	     	case 2: networkS.setImageDrawable(context.getResources().
+		case 2: holder.networkS.setImageDrawable(context.getResources().
 						getDrawable(R.drawable.ic_wifi_strong));
 	     			break;
-	     	case 3: networkS.setImageDrawable(context.getResources().
+		case 3: holder.networkS.setImageDrawable(context.getResources().
 					getDrawable(R.drawable.ic_wifi_verystrong));
      				break;
 	     }
-		return  itemLayout;
+		return  convertView;
 	}
 
+	static class ViewHolder {
+		TextView ssid;
+		TextView bssid;
+		ImageView icon;
+		ImageView networkS;
+	}
 }
