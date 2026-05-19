@@ -2,6 +2,7 @@ package org.exobel.routerkeygen;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.regex.Pattern;
 
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
@@ -12,6 +13,21 @@ import android.content.Context;
 public class WifiNetwork implements Comparable<WifiNetwork>, Serializable{
 	
 	private static final long serialVersionUID = 9017619358450514547L;
+
+	// Pre-compiled patterns for performance optimization in essidFilter
+	private static final Pattern DLINK_PATTERN = Pattern.compile("DLink-[0-9a-fA-F]{6}");
+	private static final Pattern DISCUS_PATTERN = Pattern.compile("Discus--?[0-9a-fA-F]{6}");
+	private static final Pattern EIRCOM_PATTERN = Pattern.compile("eircom[0-7]{8}|eircom[0-7]{4} [0-7]{4}");
+	private static final Pattern TELSEY_PATTERN = Pattern.compile("FASTWEB-[1-2]-002196[0-9A-Fa-f]{6}|FASTWEB-[1-2]-00036F[0-9A-Fa-f]{6}");
+	private static final Pattern ALICE_PATTERN = Pattern.compile("[aA]lice-[0-9]{8}");
+	private static final Pattern WLAN4_PATTERN = Pattern.compile("WLAN_[0-9a-fA-F]{4}|JAZZTEL_[0-9a-fA-F]{4}");
+	private static final Pattern HUAWEI_PATTERN = Pattern.compile("INFINITUM[0-9a-zA-Z]{4}");
+	private static final Pattern ONO_WEP_PATTERN = Pattern.compile("[Pp]1[0-9]{6}0{4}[0-9]");
+	private static final Pattern WLAN6_PATTERN = Pattern.compile("WLAN[0-9a-zA-Z]{6}|WiFi[0-9a-zA-Z]{6}|YaCom[0-9a-zA-Z]{6}");
+	private static final Pattern SKY_V1_PATTERN = Pattern.compile("SKY[0-9]{5}");
+	private static final Pattern TECOM_PATTERN = Pattern.compile("TECOM-AH4021-[0-9a-zA-Z]{6}|TECOM-AH4222-[0-9a-zA-Z]{6}");
+	private static final Pattern INFOSTRADA_PATTERN = Pattern.compile("InfostradaWiFi-[0-9a-zA-Z]{6}");
+
 	String ssid;
 	String mac;
 	String ssidSubpart;
@@ -77,19 +93,19 @@ public class WifiNetwork implements Comparable<WifiNetwork>, Serializable{
 			type = TYPE.THOMSON;
 			return true;
 		}
-		if (  ssid.matches("DLink-[0-9a-fA-F]{6}") )
+		if (  DLINK_PATTERN.matcher(ssid).matches() )
 		{
 			ssidSubpart = new String ( ssid.substring(ssid.length()-6));
 			type = TYPE.DLINK;
 			return true;
 		}
-		if ( ssid.matches("Discus--?[0-9a-fA-F]{6}") ) 
+		if ( DISCUS_PATTERN.matcher(ssid).matches() )
 		{
 			ssidSubpart = ssid.substring(ssid.length()-6);
 			type = TYPE.DISCUS;
 			return true;
 		}
-		if (( ssid.matches("eircom[0-7]{8}|eircom[0-7]{4} [0-7]{4}") )	)
+		if (( EIRCOM_PATTERN.matcher(ssid).matches() )	)
 		{
 			if ( ssid.length() == 14 )
 				ssidSubpart = ssid.substring(ssid.length()-8);
@@ -132,7 +148,7 @@ public class WifiNetwork implements Comparable<WifiNetwork>, Serializable{
 				type = TYPE.PIRELLI;
 				return true;
 			}
-		if ( ssid.matches("FASTWEB-[1-2]-002196[0-9A-Fa-f]{6}|FASTWEB-[1-2]-00036F[0-9A-Fa-f]{6}") )
+		if ( TELSEY_PATTERN.matcher(ssid).matches() )
 		{
 			ssidSubpart = ssid.substring(ssid.length()-12);
 			if ( mac.equals("") )
@@ -140,7 +156,7 @@ public class WifiNetwork implements Comparable<WifiNetwork>, Serializable{
 			type = TYPE.TELSEY;
 			return true;
 		}
-		if ( ssid.matches("[aA]lice-[0-9]{8}") )
+		if ( ALICE_PATTERN.matcher(ssid).matches() )
 		{
 			AliceHandle aliceReader = new AliceHandle(ssid.substring(0,9));
 			SAXParserFactory factory = SAXParserFactory.newInstance();
@@ -159,7 +175,7 @@ public class WifiNetwork implements Comparable<WifiNetwork>, Serializable{
 				mac = supportedAlice.get(0).mac;
 			return true;
 		}
-		if (  ssid.matches("WLAN_[0-9a-fA-F]{4}|JAZZTEL_[0-9a-fA-F]{4}") &&
+		if (  WLAN4_PATTERN.matcher(ssid).matches() &&
 		    ( mac.startsWith("00:1F:A4") || mac.startsWith("64:68:0C") ||
 			  mac.startsWith("00:1D:20") ) )
 		{
@@ -167,7 +183,7 @@ public class WifiNetwork implements Comparable<WifiNetwork>, Serializable{
 			type = TYPE.WLAN4;
 			return true;
 		}
-		if ( ssid.matches("INFINITUM[0-9a-zA-Z]{4}") && ( 
+		if ( HUAWEI_PATTERN.matcher(ssid).matches() && (
 			mac.startsWith("00:25:9E") || mac.startsWith("00:25:68") ||
 			mac.startsWith("00:22:A1") || mac.startsWith("00:1E:10") ||
 			mac.startsWith("00:18:82") || mac.startsWith("00:0F:F2") ||
@@ -197,19 +213,19 @@ public class WifiNetwork implements Comparable<WifiNetwork>, Serializable{
 			return true;
 		}
 		/*ssid must be of the form P1XXXXXX0000X or p1XXXXXX0000X*/
-		if ( ssid.matches("[Pp]1[0-9]{6}0{4}[0-9]") )
+		if ( ONO_WEP_PATTERN.matcher(ssid).matches() )
 		{
 			ssidSubpart = "";
 			type = TYPE.ONO_WEP;
 			return true;
 		}
-		if ( ssid.matches("WLAN[0-9a-zA-Z]{6}|WiFi[0-9a-zA-Z]{6}|YaCom[0-9a-zA-Z]{6}") )
+		if ( WLAN6_PATTERN.matcher(ssid).matches() )
 		{
 			ssidSubpart = ssid.substring(ssid.length()-6);
 			type = TYPE.WLAN6;
 			return true;
 		}
-		if ( ssid.matches("SKY[0-9]{5}") && (mac.startsWith("C4:3D:C7") || 
+		if ( SKY_V1_PATTERN.matcher(ssid).matches() && (mac.startsWith("C4:3D:C7") ||
 		      mac.startsWith("E0:46:9A") ||  mac.startsWith("E0:91:F5") || 
 		      mac.startsWith("00:09:5B") ||  mac.startsWith("00:0F:B5") ||
 		      mac.startsWith("00:14:6C") ||  mac.startsWith("00:18:4D") ||
@@ -223,13 +239,13 @@ public class WifiNetwork implements Comparable<WifiNetwork>, Serializable{
 			type = TYPE.SKY_V1;
 			return true;
 		}
-		if ( ssid.matches("TECOM-AH4021-[0-9a-zA-Z]{6}|TECOM-AH4222-[0-9a-zA-Z]{6}") )
+		if ( TECOM_PATTERN.matcher(ssid).matches() )
 		{
 			ssidSubpart = ssid;
 			type = TYPE.TECOM;
 			return true;
 		}
-		if ( ssid.matches("InfostradaWiFi-[0-9a-zA-Z]{6}") )
+		if ( INFOSTRADA_PATTERN.matcher(ssid).matches() )
 		{
 			ssidSubpart = ssid;
 			type = TYPE.INFOSTRADA;
