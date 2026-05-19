@@ -31,7 +31,8 @@ bool WifiNetwork::isSupported() const{
 }
 
 bool WifiNetwork::ssidFilter(){
-    if ( ( ssid.count(QRegExp("[a-fA-F0-9]{6}")) == 1) && (
+    static const QRegExp THOMSON_REGEXP("[a-fA-F0-9]{6}");
+    if ( ( ssid.count(THOMSON_REGEXP) == 1) && (
              ssid.startsWith("Thomson") || ssid.startsWith("SpeedTouch") ||
              ssid.startsWith("O2Wireless") || ssid.startsWith("Orange-") ||
              ssid.startsWith("INFINITUM") || ssid.startsWith("BigPond")  ||
@@ -46,20 +47,24 @@ bool WifiNetwork::ssidFilter(){
             type = THOMSON;
             return true;
     }
-    if (  ( ssid.count(QRegExp("DLink-[a-fA-F0-9]{6}")) == 1) && ( ssid.size() == 12 ) )
+    static const QRegExp DLINK_REGEXP("DLink-[a-fA-F0-9]{6}");
+    if (  ( ssid.count(DLINK_REGEXP) == 1) && ( ssid.size() == 12 ) )
     {
             ssidSubpart = ssid.right(6);
             type = DLINK;
             return true;
     }
-    if ( ssid.count(QRegExp("Discus--?[0-9a-fA-F]{6}")) == 1)
+    static const QRegExp DISCUS_REGEXP("Discus--?[0-9a-fA-F]{6}");
+    if ( ssid.count(DISCUS_REGEXP) == 1)
     {
             ssidSubpart = ssid.right(6);
             type = DISCUS;
             return true;
     }
-    if ( (ssid.count(QRegExp("eircom[0-7]{4} [0-7]{4}")) == 1 )||
-         (ssid.count(QRegExp("eircom[0-7]{8}")) == 1))
+    static const QRegExp EIRCOM_REGEXP1("eircom[0-7]{4} [0-7]{4}");
+    static const QRegExp EIRCOM_REGEXP2("eircom[0-7]{8}");
+    if ( (ssid.count(EIRCOM_REGEXP1) == 1 )||
+         (ssid.count(EIRCOM_REGEXP2) == 1))
     {
         if (  ssid.size() == 14 )
             ssidSubpart = ssid.right(8);
@@ -81,13 +86,15 @@ bool WifiNetwork::ssidFilter(){
             type = VERIZON;
             return true;
     }
-    if ( ssid.count(QRegExp("TECOM-AH4021-[0-9a-zA-Z]{6}|TECOM-AH4222-[0-9a-zA-Z]{6}")) == 1 )
+    static const QRegExp TECOM_REGEXP("TECOM-AH4021-[0-9a-zA-Z]{6}|TECOM-AH4222-[0-9a-zA-Z]{6}");
+    if ( ssid.count(TECOM_REGEXP) == 1 )
     {
             ssidSubpart = ssid;
             type = TECOM;
             return true;
     }
-    if ( ( ssid.count(QRegExp("SKY[0-9]{5}"))==1) && (mac.startsWith("C4:3D:C7") ||
+    static const QRegExp SKY_REGEXP("SKY[0-9]{5}");
+    if ( ( ssid.count(SKY_REGEXP)==1) && (mac.startsWith("C4:3D:C7") ||
           mac.startsWith("E0:46:9A") ||  mac.startsWith("E0:91:F5") ||
           mac.startsWith("00:09:5B") ||  mac.startsWith("00:0F:B5") ||
           mac.startsWith("00:14:6C") ||  mac.startsWith("00:18:4D") ||
@@ -101,7 +108,8 @@ bool WifiNetwork::ssidFilter(){
             type = SKY_V1;
             return true;
     }
-    if ( ssid.count(QRegExp("InfostradaWiFi-[0-9a-zA-Z]{6}")) ==   1 )
+    static const QRegExp INFOSTRADA_REGEXP("InfostradaWiFi-[0-9a-zA-Z]{6}");
+    if ( ssid.count(INFOSTRADA_REGEXP) ==   1 )
     {
             ssidSubpart = ssid;
             type = INFOSTRADA;
@@ -116,7 +124,8 @@ bool WifiNetwork::ssidFilter(){
             type = WLAN2;
             return true;
     }
-    if ( ( ssid.count(QRegExp("WLAN_[0-9a-zA-Z]{4}|JAZZTEL_[0-9a-zA-Z]{4}")) == 1 ) &&
+    static const QRegExp WLAN4_REGEXP("WLAN_[0-9a-zA-Z]{4}|JAZZTEL_[0-9a-zA-Z]{4}");
+    if ( ( ssid.count(WLAN4_REGEXP) == 1 ) &&
         ( mac.startsWith("00:1F:A4") || mac.startsWith("64:68:0C") ||
               mac.startsWith("00:1D:20") ) )
     {
@@ -124,7 +133,8 @@ bool WifiNetwork::ssidFilter(){
             type = WLAN4;
             return true;
     }
-    if ( ssid.count(QRegExp("WLAN[0-9a-zA-Z]{6}|WiFi[0-9a-zA-Z]{6}|YaCom[0-9a-zA-Z]{6}")) == 1 )
+    static const QRegExp WLAN6_REGEXP("WLAN[0-9a-zA-Z]{6}|WiFi[0-9a-zA-Z]{6}|YaCom[0-9a-zA-Z]{6}");
+    if ( ssid.count(WLAN6_REGEXP) == 1 )
     {
             ssidSubpart = ssid.right(6);
             type = WLAN6;
@@ -151,7 +161,8 @@ bool WifiNetwork::ssidFilter(){
            type = PIRELLI;
            return true;
     }
-    if ( ssid.count(QRegExp("FASTWEB-[1-2]-002196[0-9a-fA-F]{6}|FASTWEB-[1-2]-00036F[0-9a-fA-F]{6}")) == 1 )
+    static const QRegExp TELSEY_REGEXP("FASTWEB-[1-2]-002196[0-9a-fA-F]{6}|FASTWEB-[1-2]-00036F[0-9a-fA-F]{6}");
+    if ( ssid.count(TELSEY_REGEXP) == 1 )
     {
             ssidSubpart = ssid.right(12);
             if ( mac == "" )
@@ -160,13 +171,15 @@ bool WifiNetwork::ssidFilter(){
             return true;
     }
     /*ssid must be of the form P1XXXXXX0000X or p1XXXXXX0000X*/
-    if ( ssid.count(QRegExp("[Pp]1[0-9]{6}0{4}[0-9]")) == 1  )
+    static const QRegExp ONO_WEP_REGEXP("[Pp]1[0-9]{6}0{4}[0-9]");
+    if ( ssid.count(ONO_WEP_REGEXP) == 1  )
     {
             ssidSubpart = "";
             type = ONO_WEP;
             return true;
     }
-    if ( ( ssid.count(QRegExp("INFINITUM[0-9a-zA-Z]{4}")) == 1 ) && (
+    static const QRegExp HUAWEI_REGEXP("INFINITUM[0-9a-zA-Z]{4}");
+    if ( ( ssid.count(HUAWEI_REGEXP) == 1 ) && (
         mac.startsWith("00:25:9E") || mac.startsWith("00:25:68") ||
         mac.startsWith("00:22:A1") || mac.startsWith("00:1E:10") ||
         mac.startsWith("00:18:82") || mac.startsWith("00:0F:F2") ||
@@ -186,7 +199,8 @@ bool WifiNetwork::ssidFilter(){
             type = HUAWEI;
             return true;
     }
-    if ( ssid.count(QRegExp("[aA]lice-[0-9]{8}")) == 1 )
+    static const QRegExp ALICE_REGEXP("[aA]lice-[0-9]{8}");
+    if ( ssid.count(ALICE_REGEXP) == 1 )
     {
         AliceHandler aliceReader(ssid.left(9));
         aliceReader.readFile(":/alice/alice.xml");
