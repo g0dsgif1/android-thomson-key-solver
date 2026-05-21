@@ -6,7 +6,6 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.RandomAccessFile;
-import java.io.UnsupportedEncodingException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.security.MessageDigest;
@@ -388,11 +387,7 @@ public class ThomsonKeygen extends KeygenThread {
 			if ( hash[17] != routerESSID[0])
 				continue;
 			
-			try {
-				pwList.add(StringUtils.getHexString(hash).substring(0, 10).toUpperCase());
-			} catch (UnsupportedEncodingException e) {
-				e.printStackTrace();
-			}
+			pwList.add(StringUtils.getHexString(hash, 10, true));
 		}
 	}
 	private void firstDic(){
@@ -426,11 +421,7 @@ public class ThomsonKeygen extends KeygenThread {
 			md.update(cp);
 			hash = md.digest();
 			
-			try {
-				pwList.add(StringUtils.getHexString(hash).substring(0, 10).toUpperCase());
-			} catch (UnsupportedEncodingException e) {
-				e.printStackTrace();
-			}
+			pwList.add(StringUtils.getHexString(hash, 10, true));
 		}
 	}
     static byte[] charectbytes0 = {

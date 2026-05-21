@@ -1,6 +1,5 @@
 package org.exobel.routerkeygen;
 
-import java.io.UnsupportedEncodingException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
@@ -34,11 +33,7 @@ public class EircomKeygen extends KeygenThread  {
 		md.reset();
 		md.update(mac.getBytes());
 		byte [] hash = md.digest();
-		try {
-			pwList.add(StringUtils.getHexString(hash).substring(0,26));
-		} catch (UnsupportedEncodingException e) {
-			e.printStackTrace();
-		}
+		pwList.add(StringUtils.getHexString(hash, 26, false));
 		handler.sendEmptyMessage(RESULTS_READY);
 		return;
 	}
