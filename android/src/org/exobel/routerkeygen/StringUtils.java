@@ -3,78 +3,89 @@ import java.io.UnsupportedEncodingException;
 
 public class StringUtils {
     
+	/**
+	 * Optimized to use StringBuilder to avoid multiple string allocations in the loop.
+	 * Expected to be significantly faster for larger numbers.
+	 */
 	static public String dectoString( int mac){
-		String ret = "";
+		if (mac <= 0)
+			return "";
+		StringBuilder ret = new StringBuilder();
 		while ( mac > 0 ){
 			switch (mac %10){
-				case 0: ret = "Zero" + ret;
+				case 0: ret.insert(0, "Zero");
 						break;
-				case 1: ret = "One" + ret;
+				case 1: ret.insert(0, "One");
 						break;
-				case 2: ret = "Two" + ret;
+				case 2: ret.insert(0, "Two");
 						break;
-				case 3: ret = "Three" + ret;
+				case 3: ret.insert(0, "Three");
 						break;
-				case 4: ret = "Four" + ret;
+				case 4: ret.insert(0, "Four");
 						break;
-				case 5: ret = "Five" + ret ;
+				case 5: ret.insert(0, "Five");
 						break;
-				case 6: ret = "Six" + ret;
+				case 6: ret.insert(0, "Six");
 						break;	
-				case 7: ret = "Seven" + ret;
+				case 7: ret.insert(0, "Seven");
 						break;
-				case 8: ret = "Eight" + ret;
+				case 8: ret.insert(0, "Eight");
 						break;	
-				case 9: ret = "Nine" + ret;
+				case 9: ret.insert(0, "Nine");
 						break;		
 			}
 			mac /=10;
 		}
-		return ret;
+		return ret.toString();
 	}
 
 	
-	static final byte[] HEX_CHAR_TABLE = {
-		(byte)'0', (byte)'1', (byte)'2', (byte)'3',
-		(byte)'4', (byte)'5', (byte)'6', (byte)'7',
-		(byte)'8', (byte)'9', (byte)'a', (byte)'b',
-		(byte)'c', (byte)'d', (byte)'e', (byte)'f'
-	};    
+	static final char[] HEX_CHARS_LOWER = "0123456789abcdef".toCharArray();
+	static final char[] HEX_CHARS_UPPER = "0123456789ABCDEF".toCharArray();
+
+	/**
+	 * Optimized hex string generation.
+	 * Avoids creating a full string when only a prefix is needed.
+	 * Avoids calling toUpperCase() which creates yet another string.
+	 */
+	public static String getHexString(byte[] raw, int len, boolean uppercase) {
+		int targetLen = Math.min(len, raw.length * 2);
+		char[] hexChars = new char[targetLen];
+		char[] table = uppercase ? HEX_CHARS_UPPER : HEX_CHARS_LOWER;
+		for (int i = 0; i < targetLen; i += 2) {
+			int v = raw[i / 2] & 0xFF;
+			hexChars[i] = table[v >>> 4];
+			if (i + 1 < targetLen) {
+				hexChars[i + 1] = table[v & 0xF];
+			}
+		}
+		return new String(hexChars);
+	}
 
 	public static String getHexString(byte[] raw) 
 		throws UnsupportedEncodingException 
 	{
-		byte[] hex = new byte[2 * raw.length];
-		int index = 0;
-
-		for (byte b : raw) {
-			int v = b & 0xFF;
-			hex[index++] = HEX_CHAR_TABLE[v >>> 4];
-			hex[index++] = HEX_CHAR_TABLE[v & 0xF];
-		}
-		return new String(hex, "ASCII");
+		return getHexString(raw, raw.length * 2, false);
 	}
+
 	public static String getHexString(short[] raw) 
 	throws UnsupportedEncodingException 
 	{
-		byte[] hex = new byte[2 * raw.length];
-		int index = 0;
-		
-		for (short b : raw) {
-			int v = b & 0xFF;
-			hex[index++] = HEX_CHAR_TABLE[v >>> 4];
-			hex[index++] = HEX_CHAR_TABLE[v & 0xF];
+		int targetLen = 2 * raw.length;
+		char[] hexChars = new char[targetLen];
+		for (int i = 0; i < targetLen; i += 2) {
+			int v = raw[i / 2] & 0xFF;
+			hexChars[i] = HEX_CHARS_LOWER[v >>> 4];
+			hexChars[i + 1] = HEX_CHARS_LOWER[v & 0xF];
 		}
-		return new String(hex, "ASCII");
+		return new String(hexChars);
 	}
+
 	public static String getHexString(short raw) {  
-		byte[] hex = new byte[2];
 		int v = raw & 0xFF;
-		hex[0] = HEX_CHAR_TABLE[v >>> 4];
-		hex[1] = HEX_CHAR_TABLE[v & 0xF];
-		try {
-			return new String(hex, "ASCII");
-		} catch (UnsupportedEncodingException e) {}
-		return "";
+		char[] hexChars = new char[2];
+		hexChars[0] = HEX_CHARS_LOWER[v >>> 4];
+		hexChars[1] = HEX_CHARS_LOWER[v & 0xF];
+		return new String(hexChars);
 	} 
 }
