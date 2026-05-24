@@ -1,50 +1,43 @@
 package org.exobel.routerkeygen;
+
 import java.io.UnsupportedEncodingException;
 
 public class StringUtils {
     
+	private static final String[] DIGITS = {"Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"};
+
 	static public String dectoString( int mac){
-		String ret = "";
+		if (mac <= 0) return "";
+		StringBuilder sb = new StringBuilder();
 		while ( mac > 0 ){
-			switch (mac %10){
-				case 0: ret = "Zero" + ret;
-						break;
-				case 1: ret = "One" + ret;
-						break;
-				case 2: ret = "Two" + ret;
-						break;
-				case 3: ret = "Three" + ret;
-						break;
-				case 4: ret = "Four" + ret;
-						break;
-				case 5: ret = "Five" + ret ;
-						break;
-				case 6: ret = "Six" + ret;
-						break;	
-				case 7: ret = "Seven" + ret;
-						break;
-				case 8: ret = "Eight" + ret;
-						break;	
-				case 9: ret = "Nine" + ret;
-						break;		
-			}
-			mac /=10;
+			sb.append(DIGITS[mac % 10]);
+			mac /= 10;
 		}
-		return ret;
+		return sb.reverse().toString();
 	}
 
-	
-	static final byte[] HEX_CHAR_TABLE = {
-		(byte)'0', (byte)'1', (byte)'2', (byte)'3',
-		(byte)'4', (byte)'5', (byte)'6', (byte)'7',
-		(byte)'8', (byte)'9', (byte)'a', (byte)'b',
-		(byte)'c', (byte)'d', (byte)'e', (byte)'f'
+	static final char[] HEX_CHAR_TABLE = {
+		'0', '1', '2', '3',
+		'4', '5', '6', '7',
+		'8', '9', 'a', 'b',
+		'c', 'd', 'e', 'f'
 	};    
 
+	static final char[] HEX_CHAR_TABLE_UPPER = {
+		'0', '1', '2', '3',
+		'4', '5', '6', '7',
+		'8', '9', 'A', 'B',
+		'C', 'D', 'E', 'F'
+	};
+
+	/**
+	 * Returns a hex string representation of the byte array.
+	 * Optimized to use char array directly and avoid charset decoding.
+	 */
 	public static String getHexString(byte[] raw) 
 		throws UnsupportedEncodingException 
 	{
-		byte[] hex = new byte[2 * raw.length];
+		char[] hex = new char[2 * raw.length];
 		int index = 0;
 
 		for (byte b : raw) {
@@ -52,12 +45,35 @@ public class StringUtils {
 			hex[index++] = HEX_CHAR_TABLE[v >>> 4];
 			hex[index++] = HEX_CHAR_TABLE[v & 0xF];
 		}
-		return new String(hex, "ASCII");
+		return new String(hex);
 	}
-	public static String getHexString(short[] raw) 
-	throws UnsupportedEncodingException 
+
+	/**
+	 * Returns a hex string representation of the first N characters of the byte array.
+	 * @param raw the byte array
+	 * @param numChars number of hex characters to produce (each byte is 2 chars)
+	 * @param upperCase whether to use uppercase hex characters
+	 */
+	public static String getHexString(byte[] raw, int numChars, boolean upperCase)
 	{
-		byte[] hex = new byte[2 * raw.length];
+		char[] hex = new char[numChars];
+		char[] table = upperCase ? HEX_CHAR_TABLE_UPPER : HEX_CHAR_TABLE;
+		for (int i = 0; i < numChars; i++) {
+			int byteIdx = i / 2;
+			int v = raw[byteIdx] & 0xFF;
+			if (i % 2 == 0) {
+				hex[i] = table[v >>> 4];
+			} else {
+				hex[i] = table[v & 0xF];
+			}
+		}
+		return new String(hex);
+	}
+
+	public static String getHexString(short[] raw) 
+		throws UnsupportedEncodingException
+	{
+		char[] hex = new char[2 * raw.length];
 		int index = 0;
 		
 		for (short b : raw) {
@@ -65,16 +81,14 @@ public class StringUtils {
 			hex[index++] = HEX_CHAR_TABLE[v >>> 4];
 			hex[index++] = HEX_CHAR_TABLE[v & 0xF];
 		}
-		return new String(hex, "ASCII");
+		return new String(hex);
 	}
+
 	public static String getHexString(short raw) {  
-		byte[] hex = new byte[2];
+		char[] hex = new char[2];
 		int v = raw & 0xFF;
 		hex[0] = HEX_CHAR_TABLE[v >>> 4];
 		hex[1] = HEX_CHAR_TABLE[v & 0xF];
-		try {
-			return new String(hex, "ASCII");
-		} catch (UnsupportedEncodingException e) {}
-		return "";
+		return new String(hex);
 	} 
 }
