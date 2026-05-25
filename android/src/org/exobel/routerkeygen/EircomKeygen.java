@@ -35,7 +35,7 @@ public class EircomKeygen extends KeygenThread  {
 		md.update(mac.getBytes());
 		byte [] hash = md.digest();
 		try {
-			pwList.add(StringUtils.getHexString(hash).substring(0,26));
+			pwList.add(StringUtils.getHexString(hash, 26, false));
 		} catch (UnsupportedEncodingException e) {
 			e.printStackTrace();
 		}
