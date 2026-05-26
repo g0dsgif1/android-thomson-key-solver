@@ -50,13 +50,15 @@ public class OnoKeygen extends KeygenThread {
 			pseed[i%4] ^= (int) val.charAt(i);
 		}
 		randNumber = pseed[0] | (pseed[1] << 8) | (pseed[2] << 16) | (pseed[3] << 24);
+		StringBuilder keyBuilder = new StringBuilder();
 		short tmp = 0;
 		for (int j = 0; j < 5; j++)
 		{
 			randNumber = (randNumber * 0x343fd + 0x269ec3) & 0xffffffff;
 			tmp = (short) ((randNumber >> 16) & 0xff);
-			key += StringUtils.getHexString(tmp).toUpperCase();
+			keyBuilder.append(StringUtils.getHexString(tmp).toUpperCase());
 		}
+		key = keyBuilder.toString();
 		pwList.add(key);
 		key = "";
 		try {
@@ -69,9 +71,10 @@ public class OnoKeygen extends KeygenThread {
 		md.reset();
 		md.update(padto64(val).getBytes());
 		byte [] hash = md.digest();
+		keyBuilder = new StringBuilder();
 		for ( int i = 0 ; i < 13 ; ++i )
-			key += StringUtils.getHexString((short)hash[i]);
-		pwList.add(key.toUpperCase());
+			keyBuilder.append(StringUtils.getHexString((short)hash[i]));
+		pwList.add(keyBuilder.toString().toUpperCase());
 		handler.sendEmptyMessage(RESULTS_READY);
 		return;
 	}
