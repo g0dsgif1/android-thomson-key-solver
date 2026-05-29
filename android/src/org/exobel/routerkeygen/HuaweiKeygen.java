@@ -82,9 +82,12 @@ public class HuaweiKeygen extends KeygenThread {
 			return;
 		}
 		int [] mac = new int [12];
+		String macStr = router.getMac();
 		for ( int i = 0 ; i < 12 ; ++i)
 		{
-			mac[i] =  Integer.parseInt(router.getMac().substring(i, i+1), 16);
+			// Optimized MAC parsing: avoid substring and Integer.parseInt
+			char c = macStr.charAt(i);
+			mac[i] = (c <= '9') ? (c - '0') : (Character.toUpperCase(c) - 'A' + 10);
 		}
 		int s1=(n1[mac[0]])^(a4[mac[1]])^(a6[mac[2]])^(a1[mac[3]])^(a11[mac[4]])^
 				(n20[mac[5]])^(a10[mac[6]])^(a4[mac[7]])^(a8[mac[8]])^(a2[mac[9]])^
@@ -98,8 +101,10 @@ public class HuaweiKeygen extends KeygenThread {
 		int s4=(n4[mac[0]])^(n10[mac[1]])^(n16[mac[2]])^(n18[mac[3]])^(a13[mac[4]])^
 				(n23[mac[5]])^(a1[mac[6]])^(n26[mac[7]])^(n28[mac[8]])^(a3[mac[9]])^
 				(a6[mac[10]])^(a0[mac[11]])^10;
-		String ssidFinal = Character.toString(ssid[s1]) + Character.toString(ssid[s2]) + 
-				Character.toString(ssid[s3]) + Character.toString(ssid[s4]);
+		// Optimized string construction using StringBuilder
+		StringBuilder sb = new StringBuilder(4);
+		sb.append(ssid[s1]).append(ssid[s2]).append(ssid[s3]).append(ssid[s4]);
+		String ssidFinal = sb.toString();
 		int ya=(a2[mac[0]])^(n11[mac[1]])^(a7[mac[2]])^(a8[mac[3]])^(a14[mac[4]])^
 				(a5[mac[5]])^(a5[mac[6]])^(a2[mac[7]])^(a0[mac[8]])^(a1[mac[9]])^
 				(a15[mac[10]])^(a0[mac[11]])^13;
@@ -115,9 +120,10 @@ public class HuaweiKeygen extends KeygenThread {
 		int ye=(n7[mac[0]])^(n14[mac[1]])^(a3[mac[2]])^(a5[mac[3]])^(a2[mac[4]])^
 				(a10[mac[5]])^(a7[mac[6]])^(a8[mac[7]])^(a14[mac[8]])^(a5[mac[9]])^
 				(a5[mac[10]])^(a2[mac[11]])^7;
-		pwList.add(Integer.toString(key[ya]) + Integer.toString(key[yb]) + 
-				Integer.toString(key[yc]) + Integer.toString(key[yd]) + 
-				Integer.toString(key[ye]) );
+		// Optimized password construction using StringBuilder to avoid multiple string allocations
+		StringBuilder pwSb = new StringBuilder(10);
+		pwSb.append(key[ya]).append(key[yb]).append(key[yc]).append(key[yd]).append(key[ye]);
+		pwList.add(pwSb.toString());
 		handler.sendEmptyMessage(RESULTS_READY);
 		if ( !router.getSSIDsubpart().equalsIgnoreCase(ssidFinal) && 
 				router.ssid.startsWith("INFINITUM") )
