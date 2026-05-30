@@ -70,7 +70,7 @@ public class HuaweiKeygen extends KeygenThread {
 	final int [] n32= {0,10,5,15,11,1,14,4,6,12,3,9,13,7,8,2};
 	final int [] n33= {0,4,9,13,3,7,10,14,7,3,14,10,4,0,13,9};
 	final int [] key= {30,31,32,33,34,35,36,37,38,39,61,62,63,64,65,66};
-	final char [] ssid= {'0','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f'};
+	final char [] ssid_lookup= {'0','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f'};
 
 	public void  run(){
 		if ( router == null)
@@ -82,9 +82,13 @@ public class HuaweiKeygen extends KeygenThread {
 			return;
 		}
 		int [] mac = new int [12];
+		String macStr = router.getMac();
 		for ( int i = 0 ; i < 12 ; ++i)
 		{
-			mac[i] =  Integer.parseInt(router.getMac().substring(i, i+1), 16);
+			char c = macStr.charAt(i);
+			if (c >= '0' && c <= '9') mac[i] = c - '0';
+			else if (c >= 'a' && c <= 'f') mac[i] = c - 'a' + 10;
+			else if (c >= 'A' && c <= 'F') mac[i] = c - 'A' + 10;
 		}
 		int s1=(n1[mac[0]])^(a4[mac[1]])^(a6[mac[2]])^(a1[mac[3]])^(a11[mac[4]])^
 				(n20[mac[5]])^(a10[mac[6]])^(a4[mac[7]])^(a8[mac[8]])^(a2[mac[9]])^
@@ -98,8 +102,12 @@ public class HuaweiKeygen extends KeygenThread {
 		int s4=(n4[mac[0]])^(n10[mac[1]])^(n16[mac[2]])^(n18[mac[3]])^(a13[mac[4]])^
 				(n23[mac[5]])^(a1[mac[6]])^(n26[mac[7]])^(n28[mac[8]])^(a3[mac[9]])^
 				(a6[mac[10]])^(a0[mac[11]])^10;
-		String ssidFinal = Character.toString(ssid[s1]) + Character.toString(ssid[s2]) + 
-				Character.toString(ssid[s3]) + Character.toString(ssid[s4]);
+
+		StringBuilder ssidFinalBuilder = new StringBuilder(4);
+		ssidFinalBuilder.append(ssid_lookup[s1]).append(ssid_lookup[s2])
+						.append(ssid_lookup[s3]).append(ssid_lookup[s4]);
+		String ssidFinal = ssidFinalBuilder.toString();
+
 		int ya=(a2[mac[0]])^(n11[mac[1]])^(a7[mac[2]])^(a8[mac[3]])^(a14[mac[4]])^
 				(a5[mac[5]])^(a5[mac[6]])^(a2[mac[7]])^(a0[mac[8]])^(a1[mac[9]])^
 				(a15[mac[10]])^(a0[mac[11]])^13;
@@ -115,9 +123,11 @@ public class HuaweiKeygen extends KeygenThread {
 		int ye=(n7[mac[0]])^(n14[mac[1]])^(a3[mac[2]])^(a5[mac[3]])^(a2[mac[4]])^
 				(a10[mac[5]])^(a7[mac[6]])^(a8[mac[7]])^(a14[mac[8]])^(a5[mac[9]])^
 				(a5[mac[10]])^(a2[mac[11]])^7;
-		pwList.add(Integer.toString(key[ya]) + Integer.toString(key[yb]) + 
-				Integer.toString(key[yc]) + Integer.toString(key[yd]) + 
-				Integer.toString(key[ye]) );
+
+		StringBuilder pwBuilder = new StringBuilder();
+		pwBuilder.append(key[ya]).append(key[yb]).append(key[yc]).append(key[yd]).append(key[ye]);
+		pwList.add(pwBuilder.toString());
+
 		handler.sendEmptyMessage(RESULTS_READY);
 		if ( !router.getSSIDsubpart().equalsIgnoreCase(ssidFinal) && 
 				router.ssid.startsWith("INFINITUM") )

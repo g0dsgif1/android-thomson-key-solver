@@ -44,7 +44,7 @@ public class OnoKeygen extends KeygenThread {
 		pseed[2] = 0;
 		pseed[3] = 0;
 		int randNumber = 0;
-		String key = "";
+		StringBuilder keyBuilder = new StringBuilder();
 		for (int i = 0; i < val.length(); i++)
 		{
 			pseed[i%4] ^= (int) val.charAt(i);
@@ -55,10 +55,10 @@ public class OnoKeygen extends KeygenThread {
 		{
 			randNumber = (randNumber * 0x343fd + 0x269ec3) & 0xffffffff;
 			tmp = (short) ((randNumber >> 16) & 0xff);
-			key += StringUtils.getHexString(tmp).toUpperCase();
+			keyBuilder.append(StringUtils.getHexString(tmp).toUpperCase());
 		}
-		pwList.add(key);
-		key = "";
+		pwList.add(keyBuilder.toString());
+		keyBuilder.setLength(0);
 		try {
 			md = MessageDigest.getInstance("MD5");
 		} catch (NoSuchAlgorithmException e1) {
@@ -69,9 +69,7 @@ public class OnoKeygen extends KeygenThread {
 		md.reset();
 		md.update(padto64(val).getBytes());
 		byte [] hash = md.digest();
-		for ( int i = 0 ; i < 13 ; ++i )
-			key += StringUtils.getHexString((short)hash[i]);
-		pwList.add(key.toUpperCase());
+		pwList.add(StringUtils.getHexString(hash, 26, true));
 		handler.sendEmptyMessage(RESULTS_READY);
 		return;
 	}
@@ -80,9 +78,9 @@ public class OnoKeygen extends KeygenThread {
 	private String padto64( String val ){
 		if ( val.equals("") )
 			return ""; 
-		String ret = "";
+		StringBuilder ret = new StringBuilder();
 		for ( int i = 0; i < ( 1 + (64 / (val.length())) ) ; ++i)
-			ret += val;
+			ret.append(val);
 		return ret.substring(0,64);
 	}
 	
