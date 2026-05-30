@@ -4,35 +4,54 @@ import java.io.UnsupportedEncodingException;
 public class StringUtils {
     
 	static public String dectoString( int mac){
-		String ret = "";
+		if (mac <= 0)
+			return "";
+		StringBuilder ret = new StringBuilder();
 		while ( mac > 0 ){
 			switch (mac %10){
-				case 0: ret = "Zero" + ret;
+				case 0: ret.insert(0, "Zero");
 						break;
-				case 1: ret = "One" + ret;
+				case 1: ret.insert(0, "One");
 						break;
-				case 2: ret = "Two" + ret;
+				case 2: ret.insert(0, "Two");
 						break;
-				case 3: ret = "Three" + ret;
+				case 3: ret.insert(0, "Three");
 						break;
-				case 4: ret = "Four" + ret;
+				case 4: ret.insert(0, "Four");
 						break;
-				case 5: ret = "Five" + ret ;
+				case 5: ret.insert(0, "Five") ;
 						break;
-				case 6: ret = "Six" + ret;
+				case 6: ret.insert(0, "Six");
 						break;	
-				case 7: ret = "Seven" + ret;
+				case 7: ret.insert(0, "Seven");
 						break;
-				case 8: ret = "Eight" + ret;
+				case 8: ret.insert(0, "Eight");
 						break;	
-				case 9: ret = "Nine" + ret;
+				case 9: ret.insert(0, "Nine");
 						break;		
 			}
 			mac /=10;
 		}
-		return ret;
+		return ret.toString();
 	}
 
+	private static final char[] HEX_ARRAY_UPPER = "0123456789ABCDEF".toCharArray();
+	private static final char[] HEX_ARRAY_LOWER = "0123456789abcdef".toCharArray();
+
+	public static String getHexString(byte[] raw, boolean upper) {
+		return getHexString(raw, raw.length * 2, upper);
+	}
+
+	public static String getHexString(byte[] raw, int len, boolean upper) {
+		char[] hexChars = new char[len];
+		char[] lookup = upper ? HEX_ARRAY_UPPER : HEX_ARRAY_LOWER;
+		for (int j = 0; j < len / 2; j++) {
+			int v = raw[j] & 0xFF;
+			hexChars[j * 2] = lookup[v >>> 4];
+			hexChars[j * 2 + 1] = lookup[v & 0xF];
+		}
+		return new String(hexChars);
+	}
 	
 	static final byte[] HEX_CHAR_TABLE = {
 		(byte)'0', (byte)'1', (byte)'2', (byte)'3',
@@ -44,37 +63,24 @@ public class StringUtils {
 	public static String getHexString(byte[] raw) 
 		throws UnsupportedEncodingException 
 	{
-		byte[] hex = new byte[2 * raw.length];
-		int index = 0;
-
-		for (byte b : raw) {
-			int v = b & 0xFF;
-			hex[index++] = HEX_CHAR_TABLE[v >>> 4];
-			hex[index++] = HEX_CHAR_TABLE[v & 0xF];
-		}
-		return new String(hex, "ASCII");
+		return getHexString(raw, false);
 	}
 	public static String getHexString(short[] raw) 
 	throws UnsupportedEncodingException 
 	{
-		byte[] hex = new byte[2 * raw.length];
-		int index = 0;
-		
-		for (short b : raw) {
-			int v = b & 0xFF;
-			hex[index++] = HEX_CHAR_TABLE[v >>> 4];
-			hex[index++] = HEX_CHAR_TABLE[v & 0xF];
+		char[] hexChars = new char[raw.length * 2];
+		for (int j = 0; j < raw.length; j++) {
+			int v = raw[j] & 0xFF;
+			hexChars[j * 2] = HEX_ARRAY_LOWER[v >>> 4];
+			hexChars[j * 2 + 1] = HEX_ARRAY_LOWER[v & 0xF];
 		}
-		return new String(hex, "ASCII");
+		return new String(hexChars);
 	}
 	public static String getHexString(short raw) {  
-		byte[] hex = new byte[2];
+		char[] hexChars = new char[2];
 		int v = raw & 0xFF;
-		hex[0] = HEX_CHAR_TABLE[v >>> 4];
-		hex[1] = HEX_CHAR_TABLE[v & 0xF];
-		try {
-			return new String(hex, "ASCII");
-		} catch (UnsupportedEncodingException e) {}
-		return "";
+		hexChars[0] = HEX_ARRAY_LOWER[v >>> 4];
+		hexChars[1] = HEX_ARRAY_LOWER[v & 0xF];
+		return new String(hexChars);
 	} 
 }

@@ -44,15 +44,15 @@ public class SkyV1Keygen extends KeygenThread{
 		md.reset();
 		md.update(router.getMac().getBytes());
 		byte [] hash = md.digest();
-		String key ="";
+		StringBuilder key = new StringBuilder();
 		for ( int i = 1 ; i <= 15 ; i += 2 )
 		{
 			int index = hash[i] & 0xFF;
 			index %= 26;
-			key += ALPHABET.substring(index,index+1 );
+			key.append(ALPHABET.charAt(index));
 		}
 
-		pwList.add(key);
+		pwList.add(key.toString());
 		handler.sendEmptyMessage(RESULTS_READY);
 		return;
 	}

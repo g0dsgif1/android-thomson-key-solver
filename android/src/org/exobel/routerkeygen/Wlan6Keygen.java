@@ -10,6 +10,8 @@ public class Wlan6Keygen extends KeygenThread {
 		super(h, res);
 	}
 
+	private static final char[] HEX_ARRAY_LOWER = "0123456789abcdef".toCharArray();
+
 	public void run()
 	{
 		if ( router == null )
@@ -41,6 +43,7 @@ public class Wlan6Keygen extends KeygenThread {
 	    if(bssidLastByte[1] >= 'A' )
 	        bssidLastByte[1] = (char)(bssidLastByte[1] - 55);
 	    
+	    char[] keyChars = new char[13];
 		for ( int i = 0; i < 10 ; ++i )
 		{
 			/*Do not change the order of this instructions*/
@@ -59,15 +62,22 @@ public class Wlan6Keygen extends KeygenThread {
 			int ninth = seventh ^ eleventh;
 			int thirteenth = third ^ tenth;
 			int first = twelfth ^ sixth;
-			String key = Integer.toHexString(first & 0xf) + Integer.toHexString(second & 0xf)+
-						Integer.toHexString(third & 0xf) + Integer.toHexString(fourth & 0xf) +
-						Integer.toHexString(fifth & 0xf) + Integer.toHexString(sixth & 0xf) +
-						Integer.toHexString(seventh & 0xf) + Integer.toHexString(eighth & 0xf) +
-						Integer.toHexString(ninth & 0xf) + Integer.toHexString(tenth & 0xf) + 
-						Integer.toHexString(eleventh & 0xf) + Integer.toHexString(twelfth & 0xf) +
-						Integer.toHexString(thirteenth & 0xf);
 			
-			pwList.add(key.toUpperCase());
+			keyChars[0] = HEX_ARRAY_LOWER[first & 0xf];
+			keyChars[1] = HEX_ARRAY_LOWER[second & 0xf];
+			keyChars[2] = HEX_ARRAY_LOWER[third & 0xf];
+			keyChars[3] = HEX_ARRAY_LOWER[fourth & 0xf];
+			keyChars[4] = HEX_ARRAY_LOWER[fifth & 0xf];
+			keyChars[5] = HEX_ARRAY_LOWER[sixth & 0xf];
+			keyChars[6] = HEX_ARRAY_LOWER[seventh & 0xf];
+			keyChars[7] = HEX_ARRAY_LOWER[eighth & 0xf];
+			keyChars[8] = HEX_ARRAY_LOWER[ninth & 0xf];
+			keyChars[9] = HEX_ARRAY_LOWER[tenth & 0xf];
+			keyChars[10] = HEX_ARRAY_LOWER[eleventh & 0xf];
+			keyChars[11] = HEX_ARRAY_LOWER[twelfth & 0xf];
+			keyChars[12] = HEX_ARRAY_LOWER[thirteenth & 0xf];
+
+			pwList.add(new String(keyChars).toUpperCase());
 		}
 		handler.sendEmptyMessage(RESULTS_READY);
 		if ( ( ( ssidSubPart[0] != macStr.charAt(10) ) || ( ssidSubPart[1] != macStr.charAt(12) ) ||( ssidSubPart[2] != macStr.charAt(13) ) )

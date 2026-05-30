@@ -1,6 +1,5 @@
 package org.exobel.routerkeygen;
 
-import java.io.UnsupportedEncodingException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import android.content.res.Resources;
@@ -33,11 +32,7 @@ public class TecomKeygen extends KeygenThread {
 		md.reset();
 		md.update(router.ssid.getBytes());
 		byte [] hash = md.digest();
-		try {
-			pwList.add(StringUtils.getHexString(hash).substring(0,26));
-		} catch (UnsupportedEncodingException e) {
-			e.printStackTrace();
-		}
+		pwList.add(StringUtils.getHexString(hash, 26, false));
 		handler.sendEmptyMessage(RESULTS_READY);
 		return;
 	}
