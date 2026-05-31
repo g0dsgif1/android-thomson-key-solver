@@ -1,0 +1,3 @@
+## 2024-06-03 - [Optimizing Hex Parsing and String Construction]
+**Learning:** In Java (especially Android), `Integer.parseInt(str.substring(i, i+1), 16)` inside tight loops is a major performance anti-pattern due to excessive `String` allocations. `Character.digit(str.charAt(i), 16)` is significantly faster and allocation-free. Similarly, constructing strings via multiple `Character.toString()` or `Integer.toString()` concatenations is much slower than using `new String(char[])` or `StringBuilder`.
+**Action:** Replace single-character hex parsing with `Character.digit` and use `StringBuilder` or `char[]` for multi-part string construction in hot paths.
