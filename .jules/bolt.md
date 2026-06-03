@@ -1,0 +1,3 @@
+## 2025-05-14 - [Optimization of HuaweiKeygen]
+**Learning:** Redundant hex string allocations (via \`Integer.parseInt(String, 16)\` or \`substring\`) and string concatenations in hot paths are a major performance bottleneck in Android. Caching common method results (like MAC addresses) and using \`Character.digit\` and \`StringBuilder\` can significantly reduce GC pressure and CPU cycles.
+**Action:** Always cache results of methods like \`router.getMac()\` in loops, use \`Character.digit\` for single hex character parsing, and prefer \`StringBuilder\` or \`char[]\` for complex string construction.
