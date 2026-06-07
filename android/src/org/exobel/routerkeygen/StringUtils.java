@@ -3,34 +3,28 @@ import java.io.UnsupportedEncodingException;
 
 public class StringUtils {
     
+	static private final String[] STRING_TABLE = {
+		"Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"
+	};
+
+	/**
+	 * Converts an integer to a string representation where each digit is replaced by its English name.
+	 * Optimized to use a StringBuilder and a lookup table to minimize string allocations.
+	 *
+	 * @param mac The integer to convert.
+	 * @return The string representation of the integer.
+	 */
 	static public String dectoString( int mac){
-		String ret = "";
+		if (mac == 0)
+			return "Zero";
+		StringBuilder ret = new StringBuilder();
 		while ( mac > 0 ){
-			switch (mac %10){
-				case 0: ret = "Zero" + ret;
-						break;
-				case 1: ret = "One" + ret;
-						break;
-				case 2: ret = "Two" + ret;
-						break;
-				case 3: ret = "Three" + ret;
-						break;
-				case 4: ret = "Four" + ret;
-						break;
-				case 5: ret = "Five" + ret ;
-						break;
-				case 6: ret = "Six" + ret;
-						break;	
-				case 7: ret = "Seven" + ret;
-						break;
-				case 8: ret = "Eight" + ret;
-						break;	
-				case 9: ret = "Nine" + ret;
-						break;		
-			}
-			mac /=10;
+			// Use insert(0, ...) to build the string in the correct order.
+			// This is more efficient than the original multiple string concatenations.
+			ret.insert(0, STRING_TABLE[mac % 10]);
+			mac /= 10;
 		}
-		return ret;
+		return ret.toString();
 	}
 
 	
