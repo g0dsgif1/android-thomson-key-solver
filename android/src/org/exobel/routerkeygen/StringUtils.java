@@ -3,34 +3,25 @@ import java.io.UnsupportedEncodingException;
 
 public class StringUtils {
     
-	static public String dectoString( int mac){
-		String ret = "";
-		while ( mac > 0 ){
-			switch (mac %10){
-				case 0: ret = "Zero" + ret;
-						break;
-				case 1: ret = "One" + ret;
-						break;
-				case 2: ret = "Two" + ret;
-						break;
-				case 3: ret = "Three" + ret;
-						break;
-				case 4: ret = "Four" + ret;
-						break;
-				case 5: ret = "Five" + ret ;
-						break;
-				case 6: ret = "Six" + ret;
-						break;	
-				case 7: ret = "Seven" + ret;
-						break;
-				case 8: ret = "Eight" + ret;
-						break;	
-				case 9: ret = "Nine" + ret;
-						break;		
-			}
-			mac /=10;
+	private static final String[] STRING_TABLE = { "Zero", "One", "Two",
+			"Three", "Four", "Five", "Six", "Seven", "Eight", "Nine" };
+
+	/**
+	 * Converts an integer MAC address segment to its string representation.
+	 * Optimized with a StringBuilder and a lookup table to avoid multiple
+	 * string allocations and a switch statement.
+	 *
+	 * @param mac
+	 *            The integer to convert.
+	 * @return The string representation (e.g., 123 -> "OneTwoThree").
+	 */
+	static public String dectoString(int mac) {
+		StringBuilder sb = new StringBuilder();
+		while (mac > 0) {
+			sb.insert(0, STRING_TABLE[mac % 10]);
+			mac /= 10;
 		}
-		return ret;
+		return sb.toString();
 	}
 
 	

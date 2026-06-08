@@ -1,0 +1,3 @@
+## 2025-01-24 - [StringBuilder insert vs reverse]
+**Learning:** In `StringUtils.dectoString`, `StringBuilder.insert(0, segment)` must be used instead of `append(segment).reverse()` because individual multi-character segments (e.g., 'One', 'Two') would be internally corrupted by a global reverse. While `insert(0, ...)` is $O(N^2)$, for small strings (like 10-digit integers), the readability and correctness outweigh the negligible performance difference.
+**Action:** Use `insert(0, ...)` for prepend-style construction when reversing multi-character blocks, unless performance for very large strings is critical.
