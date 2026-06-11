@@ -3,34 +3,28 @@ import java.io.UnsupportedEncodingException;
 
 public class StringUtils {
     
+	private static final String[] STRING_TABLE = {
+		"Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"
+	};
+
+	/**
+	 * Optimized version of dectoString.
+	 * Uses a lookup table and StringBuilder to avoid expensive string concatenations in a loop.
+	 */
 	static public String dectoString( int mac){
-		String ret = "";
-		while ( mac > 0 ){
-			switch (mac %10){
-				case 0: ret = "Zero" + ret;
-						break;
-				case 1: ret = "One" + ret;
-						break;
-				case 2: ret = "Two" + ret;
-						break;
-				case 3: ret = "Three" + ret;
-						break;
-				case 4: ret = "Four" + ret;
-						break;
-				case 5: ret = "Five" + ret ;
-						break;
-				case 6: ret = "Six" + ret;
-						break;	
-				case 7: ret = "Seven" + ret;
-						break;
-				case 8: ret = "Eight" + ret;
-						break;	
-				case 9: ret = "Nine" + ret;
-						break;		
-			}
-			mac /=10;
+		if ( mac <= 0 )
+			return "";
+		StringBuilder builder = new StringBuilder();
+		dectoStringRecursive(mac, builder);
+		return builder.toString();
+	}
+
+	private static void dectoStringRecursive(int mac, StringBuilder builder) {
+		if (mac == 0) {
+			return;
 		}
-		return ret;
+		dectoStringRecursive(mac / 10, builder);
+		builder.append(STRING_TABLE[mac % 10]);
 	}
 
 	

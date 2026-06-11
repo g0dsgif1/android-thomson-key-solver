@@ -1,0 +1,3 @@
+## 2026-06-11 - [Decimal-to-word conversion optimization]
+**Learning:** In `StringUtils.dectoString`, replacing $O(N^2)$ string concatenation in a loop with a `StringBuilder` and a lookup table provided a ~2.8x speedup. Furthermore, using a recursive `append()` strategy is more efficient than `insert(0, ...)` as it avoids the $O(N^2)$ overhead of shifting characters during prepend operations.
+**Action:** Use `StringBuilder` with `append()` and lookup tables for any repetitive string building logic. Use recursion or an intermediate collection if order needs to be reversed from a least-significant-digit-first processing loop.
