@@ -1,0 +1,3 @@
+## 2025-05-14 - [HuaweiKeygen Performance Optimization]
+**Learning:** Redundant string operations and inefficient parsing in tight loops (like key generators) are significant bottlenecks. Specifically, using Integer.parseInt(substring) for single hex digits creates unnecessary String objects, and repeated calls to getters that perform string manipulation (like router.getMac()) add up.
+**Action:** Always cache results of string-manipulating getters in local variables. Use Character.digit(char, 16) for efficient hex parsing. For fixed-length strings built from chars, new String(new char[] { ... }) is more efficient than concatenation.
