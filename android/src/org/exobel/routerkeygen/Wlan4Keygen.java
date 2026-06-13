@@ -44,9 +44,9 @@ public class Wlan4Keygen extends KeygenThread {
 				md.update(router.getMac().toUpperCase().getBytes("ASCII"));
 			byte [] hash = md.digest();
 			if  ( !router.getMac().toUpperCase().startsWith("001FA4") )
-				pwList.add(StringUtils.getHexString(hash).substring(0,20));
+				pwList.add(StringUtils.getHexString(hash, 20, false));
 			else
-				pwList.add(StringUtils.getHexString(hash).substring(0,20).toUpperCase());
+				pwList.add(StringUtils.getHexString(hash, 20, true));
 			handler.sendEmptyMessage(RESULTS_READY);
 			return;
 		} catch (UnsupportedEncodingException e) {}
