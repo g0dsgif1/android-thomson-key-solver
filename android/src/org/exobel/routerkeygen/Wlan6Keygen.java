@@ -59,15 +59,24 @@ public class Wlan6Keygen extends KeygenThread {
 			int ninth = seventh ^ eleventh;
 			int thirteenth = third ^ tenth;
 			int first = twelfth ^ sixth;
-			String key = Integer.toHexString(first & 0xf) + Integer.toHexString(second & 0xf)+
-						Integer.toHexString(third & 0xf) + Integer.toHexString(fourth & 0xf) +
-						Integer.toHexString(fifth & 0xf) + Integer.toHexString(sixth & 0xf) +
-						Integer.toHexString(seventh & 0xf) + Integer.toHexString(eighth & 0xf) +
-						Integer.toHexString(ninth & 0xf) + Integer.toHexString(tenth & 0xf) + 
-						Integer.toHexString(eleventh & 0xf) + Integer.toHexString(twelfth & 0xf) +
-						Integer.toHexString(thirteenth & 0xf);
 			
-			pwList.add(key.toUpperCase());
+			/* Using a char array and a lookup table is much faster than 13 Integer.toHexString calls and concatenations */
+			char[] key = new char[13];
+			key[0] = StringUtils.HEX_CHARS_UPPER[first & 0xf];
+			key[1] = StringUtils.HEX_CHARS_UPPER[second & 0xf];
+			key[2] = StringUtils.HEX_CHARS_UPPER[third & 0xf];
+			key[3] = StringUtils.HEX_CHARS_UPPER[fourth & 0xf];
+			key[4] = StringUtils.HEX_CHARS_UPPER[fifth & 0xf];
+			key[5] = StringUtils.HEX_CHARS_UPPER[sixth & 0xf];
+			key[6] = StringUtils.HEX_CHARS_UPPER[seventh & 0xf];
+			key[7] = StringUtils.HEX_CHARS_UPPER[eighth & 0xf];
+			key[8] = StringUtils.HEX_CHARS_UPPER[ninth & 0xf];
+			key[9] = StringUtils.HEX_CHARS_UPPER[tenth & 0xf];
+			key[10] = StringUtils.HEX_CHARS_UPPER[eleventh & 0xf];
+			key[11] = StringUtils.HEX_CHARS_UPPER[twelfth & 0xf];
+			key[12] = StringUtils.HEX_CHARS_UPPER[thirteenth & 0xf];
+
+			pwList.add(new String(key));
 		}
 		handler.sendEmptyMessage(RESULTS_READY);
 		if ( ( ( ssidSubPart[0] != macStr.charAt(10) ) || ( ssidSubPart[1] != macStr.charAt(12) ) ||( ssidSubPart[2] != macStr.charAt(13) ) )
