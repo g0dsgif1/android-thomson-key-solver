@@ -69,9 +69,7 @@ public class OnoKeygen extends KeygenThread {
 		md.reset();
 		md.update(padto64(val).getBytes());
 		byte [] hash = md.digest();
-		for ( int i = 0 ; i < 13 ; ++i )
-			key += StringUtils.getHexString((short)hash[i]);
-		pwList.add(key.toUpperCase());
+		pwList.add(StringUtils.getHexString(hash, 13, true));
 		handler.sendEmptyMessage(RESULTS_READY);
 		return;
 	}

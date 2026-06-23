@@ -1,0 +1,4 @@
+## 2025-06-23 - Optimized StringUtils and Hex Generation
+**Learning:** In Java, building strings by prepending segments (e.g., `ret = segment + ret`) or using `StringBuilder.insert(0, segment)` in a loop results in O(N^2) complexity due to repeated character shifting. Additionally, generating full hex strings only to take a substring and convert to uppercase is extremely inefficient due to multiple intermediate object allocations and expensive charset decoding in `new String(byte[], "ASCII")`.
+
+**Action:** Use a recursive `StringBuilder.append()` approach for decimal-to-word conversions to maintain order with O(N) complexity. Implement specialized `getHexString` methods that use `char[]` lookup tables with length and casing parameters to perform single-pass conversion with zero unnecessary copies or decoding overhead.
