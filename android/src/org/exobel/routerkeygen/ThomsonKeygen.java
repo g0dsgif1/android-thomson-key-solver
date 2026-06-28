@@ -389,7 +389,7 @@ public class ThomsonKeygen extends KeygenThread {
 				continue;
 			
 			try {
-				pwList.add(StringUtils.getHexString(hash).substring(0, 10).toUpperCase());
+				pwList.add(StringUtils.getHexString(hash, 10, true));
 			} catch (UnsupportedEncodingException e) {
 				e.printStackTrace();
 			}
@@ -427,7 +427,7 @@ public class ThomsonKeygen extends KeygenThread {
 			hash = md.digest();
 			
 			try {
-				pwList.add(StringUtils.getHexString(hash).substring(0, 10).toUpperCase());
+				pwList.add(StringUtils.getHexString(hash, 10, true));
 			} catch (UnsupportedEncodingException e) {
 				e.printStackTrace();
 			}
