@@ -41,40 +41,52 @@ public class StringUtils {
 		(byte)'c', (byte)'d', (byte)'e', (byte)'f'
 	};    
 
+	static final char[] HEX_CHARS_UPPER = "0123456789ABCDEF".toCharArray();
+	static final char[] HEX_CHARS_LOWER = "0123456789abcdef".toCharArray();
+
+	/**
+	 * Optimized hex string generation.
+	 * Avoids charset decoding and reduces object allocations by using a char array lookup.
+	 *
+	 * @param raw the byte array to convert
+	 * @param byteLen number of bytes to convert (results in byteLen * 2 characters)
+	 * @param upperCase whether to use uppercase hex characters
+	 * @return the hex string
+	 */
+	public static String getHexString(byte[] raw, int byteLen, boolean upperCase) {
+		char[] lookup = upperCase ? HEX_CHARS_UPPER : HEX_CHARS_LOWER;
+		char[] hexChars = new char[byteLen * 2];
+		for (int j = 0; j < byteLen; j++) {
+			int v = raw[j] & 0xFF;
+			hexChars[j * 2] = lookup[v >>> 4];
+			hexChars[j * 2 + 1] = lookup[v & 0x0F];
+		}
+		return new String(hexChars);
+	}
+
 	public static String getHexString(byte[] raw) 
 		throws UnsupportedEncodingException 
 	{
-		byte[] hex = new byte[2 * raw.length];
-		int index = 0;
-
-		for (byte b : raw) {
-			int v = b & 0xFF;
-			hex[index++] = HEX_CHAR_TABLE[v >>> 4];
-			hex[index++] = HEX_CHAR_TABLE[v & 0xF];
-		}
-		return new String(hex, "ASCII");
+		return getHexString(raw, raw.length, false);
 	}
+
 	public static String getHexString(short[] raw) 
 	throws UnsupportedEncodingException 
 	{
-		byte[] hex = new byte[2 * raw.length];
-		int index = 0;
-		
-		for (short b : raw) {
-			int v = b & 0xFF;
-			hex[index++] = HEX_CHAR_TABLE[v >>> 4];
-			hex[index++] = HEX_CHAR_TABLE[v & 0xF];
+		char[] hexChars = new char[raw.length * 2];
+		for (int j = 0; j < raw.length; j++) {
+			int v = raw[j] & 0xFF;
+			hexChars[j * 2] = HEX_CHARS_LOWER[v >>> 4];
+			hexChars[j * 2 + 1] = HEX_CHARS_LOWER[v & 0x0F];
 		}
-		return new String(hex, "ASCII");
+		return new String(hexChars);
 	}
+
 	public static String getHexString(short raw) {  
-		byte[] hex = new byte[2];
 		int v = raw & 0xFF;
-		hex[0] = HEX_CHAR_TABLE[v >>> 4];
-		hex[1] = HEX_CHAR_TABLE[v & 0xF];
-		try {
-			return new String(hex, "ASCII");
-		} catch (UnsupportedEncodingException e) {}
-		return "";
+		char[] hexChars = new char[2];
+		hexChars[0] = HEX_CHARS_LOWER[v >>> 4];
+		hexChars[1] = HEX_CHARS_LOWER[v & 0x0F];
+		return new String(hexChars);
 	} 
 }
