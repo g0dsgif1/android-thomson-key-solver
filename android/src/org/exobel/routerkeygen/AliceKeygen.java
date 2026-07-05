@@ -53,28 +53,33 @@ public class AliceKeygen extends KeygenThread {
 					resources.getString(R.string.msg_nosha256)));
 			return;
 		}
+		final String macStr = router.getMac();
+		final String ssidSub = router.getSSIDsubpart();
+		final StringBuilder keyBuilder = new StringBuilder(24);
+		final StringBuilder serialBuilder = new StringBuilder();
 		for ( int j = 0 ; j <router.supportedAlice.size() ; ++j )
 		{/*For pre AGPF 4.5.0sx*/
-			String serialStr = router.supportedAlice.get(j).serial + "X";
+			serialBuilder.setLength(0);
+			serialBuilder.append(router.supportedAlice.get(j).serial).append('X');
 			int Q = router.supportedAlice.get(j).magic[0];
 			int k = router.supportedAlice.get(j).magic[1] ;
-			int serial = ( Integer.valueOf(router.getSSIDsubpart()) - Q ) / k;
+			int serial = ( Integer.valueOf(ssidSub) - Q ) / k;
 			String tmp = Integer.toString(serial);
 			for (int i = 0; i < 7 - tmp.length(); i++){
-				serialStr += "0";
+				serialBuilder.append('0');
 			}
-			serialStr += tmp;
+			serialBuilder.append(tmp);
+			String serialStr = serialBuilder.toString();
 			
 			byte [] mac = new byte[6];
-			String key = "";
 			byte [] hash;		
 			
-			if (  router.getMac().length() == 12 ) {
+			if (  macStr.length() == 12 ) {
 					
 				
 				for (int i = 0; i < 12; i += 2)
-					mac[i / 2] = (byte) ((Character.digit(router.getMac().charAt(i), 16) << 4)
-							+ Character.digit(router.getMac().charAt(i + 1), 16));
+					mac[i / 2] = (byte) ((Character.digit(macStr.charAt(i), 16) << 4)
+							+ Character.digit(macStr.charAt(i + 1), 16));
 	
 				md.reset();
 				md.update(specialSeq);
@@ -85,21 +90,26 @@ public class AliceKeygen extends KeygenThread {
 				}
 				md.update(mac);
 				hash = md.digest();
+				keyBuilder.setLength(0);
 				for ( int i = 0 ; i < 24 ; ++i )
 				{
-					key += preInitCharset.charAt(hash[i] & 0xFF);
+					keyBuilder.append(preInitCharset.charAt(hash[i] & 0xFF));
 				}
+				String key = keyBuilder.toString();
 				if ( !pwList.contains(key)  ) 
 					pwList.add(key);
 			}
 			
 			/*For post AGPF 4.5.0sx*/
-			String macEth = router.getMac().substring(0,6);
+			String macEth = macStr.substring(0,6);
 			int extraNumber = 0;
+			final long ssidSubVal = Long.parseLong(ssidSub);
+			final long base = 100000000L; // ssidSub is 8 digits
 			while ( extraNumber <= 9 )
 			{
-				String calc = Integer.toHexString(Integer.valueOf(
-						extraNumber + router.getSSIDsubpart()) ).toUpperCase();
+				// Optimized: avoid string concatenation and Integer.valueOf inside the loop
+				long val = extraNumber * base + ssidSubVal;
+				String calc = Long.toHexString(val).toUpperCase();
 				if ( macEth.charAt(5) == calc.charAt(0))
 				{
 					macEth += calc.substring(1);
@@ -107,7 +117,7 @@ public class AliceKeygen extends KeygenThread {
 				}
 				extraNumber++;
 			}
-			if ( macEth.equals(router.getMac().substring(0,6)) )
+			if ( macEth.length() == 6 ) // No match found
 			{
 				handler.sendEmptyMessage(RESULTS_READY);
 				return;
@@ -126,10 +136,11 @@ public class AliceKeygen extends KeygenThread {
 				e.printStackTrace();
 			}
 			md.update(mac);
-			key = "";
 			hash = md.digest();
+			keyBuilder.setLength(0);
 			for ( int i = 0 ; i < 24 ; ++i )
-				key += preInitCharset.charAt(hash[i] & 0xFF);
+				keyBuilder.append(preInitCharset.charAt(hash[i] & 0xFF));
+			String key = keyBuilder.toString();
 			if ( !pwList.contains(key)  ) 
 				pwList.add(key);
 		}
