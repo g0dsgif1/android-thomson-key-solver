@@ -41,6 +41,9 @@ public class StringUtils {
 		(byte)'c', (byte)'d', (byte)'e', (byte)'f'
 	};    
 
+	static final char[] HEX_CHARS_LOWER = "0123456789abcdef".toCharArray();
+	static final char[] HEX_CHARS_UPPER = "0123456789ABCDEF".toCharArray();
+
 	public static String getHexString(byte[] raw) 
 		throws UnsupportedEncodingException 
 	{
@@ -54,6 +57,30 @@ public class StringUtils {
 		}
 		return new String(hex, "ASCII");
 	}
+
+	/**
+	 * Optimized version to get a hex string from a byte array.
+	 * @param raw the byte array to convert
+	 * @param hexLen the desired length of the hex string (number of hex characters)
+	 * @param upperCase whether to return uppercase hex string
+	 * @return the hex string
+	 */
+	public static String getHexString(byte[] raw, int hexLen, boolean upperCase) {
+		char[] hexChars = upperCase ? HEX_CHARS_UPPER : HEX_CHARS_LOWER;
+		char[] hex = new char[hexLen];
+		int byteLen = (hexLen + 1) / 2;
+		for (int i = 0; i < byteLen; i++) {
+			int v = raw[i] & 0xFF;
+			if (i * 2 < hexLen) {
+				hex[i * 2] = hexChars[v >>> 4];
+			}
+			if (i * 2 + 1 < hexLen) {
+				hex[i * 2 + 1] = hexChars[v & 0xF];
+			}
+		}
+		return new String(hex);
+	}
+
 	public static String getHexString(short[] raw) 
 	throws UnsupportedEncodingException 
 	{
@@ -67,6 +94,30 @@ public class StringUtils {
 		}
 		return new String(hex, "ASCII");
 	}
+
+	/**
+	 * Optimized version to get a hex string from a short array.
+	 * @param raw the short array to convert
+	 * @param hexLen the desired length of the hex string (number of hex characters)
+	 * @param upperCase whether to return uppercase hex string
+	 * @return the hex string
+	 */
+	public static String getHexString(short[] raw, int hexLen, boolean upperCase) {
+		char[] hexChars = upperCase ? HEX_CHARS_UPPER : HEX_CHARS_LOWER;
+		char[] hex = new char[hexLen];
+		int shortLen = (hexLen + 1) / 2;
+		for (int i = 0; i < shortLen; i++) {
+			int v = raw[i] & 0xFF;
+			if (i * 2 < hexLen) {
+				hex[i * 2] = hexChars[v >>> 4];
+			}
+			if (i * 2 + 1 < hexLen) {
+				hex[i * 2 + 1] = hexChars[v & 0xF];
+			}
+		}
+		return new String(hex);
+	}
+
 	public static String getHexString(short raw) {  
 		byte[] hex = new byte[2];
 		int v = raw & 0xFF;

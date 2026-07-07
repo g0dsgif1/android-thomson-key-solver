@@ -388,11 +388,8 @@ public class ThomsonKeygen extends KeygenThread {
 			if ( hash[17] != routerESSID[0])
 				continue;
 			
-			try {
-				pwList.add(StringUtils.getHexString(hash).substring(0, 10).toUpperCase());
-			} catch (UnsupportedEncodingException e) {
-				e.printStackTrace();
-			}
+			// Optimized: using specialized getHexString to avoid redundant allocations and toUpperCase()
+			pwList.add(StringUtils.getHexString(hash, 10, true));
 		}
 	}
 	private void firstDic(){
@@ -426,11 +423,8 @@ public class ThomsonKeygen extends KeygenThread {
 			md.update(cp);
 			hash = md.digest();
 			
-			try {
-				pwList.add(StringUtils.getHexString(hash).substring(0, 10).toUpperCase());
-			} catch (UnsupportedEncodingException e) {
-				e.printStackTrace();
-			}
+			// Optimized: using specialized getHexString to avoid redundant allocations and toUpperCase()
+			pwList.add(StringUtils.getHexString(hash, 10, true));
 		}
 	}
     static byte[] charectbytes0 = {

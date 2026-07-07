@@ -33,11 +33,8 @@ public class TecomKeygen extends KeygenThread {
 		md.reset();
 		md.update(router.ssid.getBytes());
 		byte [] hash = md.digest();
-		try {
-			pwList.add(StringUtils.getHexString(hash).substring(0,26));
-		} catch (UnsupportedEncodingException e) {
-			e.printStackTrace();
-		}
+		// Optimized: using specialized getHexString to avoid redundant allocations
+		pwList.add(StringUtils.getHexString(hash, 26, false));
 		handler.sendEmptyMessage(RESULTS_READY);
 		return;
 	}
